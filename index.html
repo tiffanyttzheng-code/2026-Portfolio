@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>郑婷婷 · 个人作品集 PORTFOLIO</title>
+<style>
+  :root{
+    --blue:#2a3bd4;
+    --deep:#0b1240;
+    --yellow:#ffd400;
+    --ink:#0F0E0E;
+    --nav-accent:#d8ddff;
+    --content-shift-x:14.5px;
+    --cover-top-gap:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* 极简可拖拽滚动条 */
+  html{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.88) transparent;}
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.88);border-radius:999px;}
+  ::-webkit-scrollbar-thumb:hover{background:#fff;}
+  body{
+    background:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    color:#fff;
+    overflow-x:hidden;
+  }
+
+  /* 左侧悬浮导航：图标居中放在页面左侧黑色留白里 */
+  nav{
+    position:fixed;
+    left:max(4px,calc((100vw - min(95vw,1920px)) / 4 - 20px));
+    top:43%;z-index:100;
+    transform:translateY(-50%);
+    width:40px;
+    padding:0;
+  }
+  nav .links{
+    display:flex;flex-direction:column;align-items:center;
+    gap:13px;
+  }
+  nav a{
+    position:relative;
+    width:34px;height:34px;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:50%;
+    color:rgba(255,255,255,.82);text-decoration:none;
+    transition:color .18s,transform .18s;
+  }
+  nav a:hover,
+  nav a.active{
+    color:var(--nav-accent);
+    transform:translateY(-1px);
+  }
+  nav a.active::after{
+    content:"";
+    position:absolute;right:3px;top:8px;
+    width:5px;height:5px;border-radius:50%;
+    background:var(--nav-accent);
+  }
+  nav svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;}
+  nav .num{
+    font-size:11px;font-weight:700;letter-spacing:.5px;line-height:1;
+  }
+  nav .divider{
+    width:1px;height:22px;
+    background:linear-gradient(to bottom,transparent,rgba(255,255,255,.28),transparent);
+  }
+  .content-shell{
+    position:relative;
+    transform:translateX(var(--content-shift-x));
+    transition:transform .12s linear;
+    will-change:transform;
+  }
+
+  /* 每一屏：整体缩到视口的 95% 并居中 */
+  .screen{
+    position:relative;
+    width:95%;
+    max-width:1920px;
+    margin:0 auto;
+    aspect-ratio:1920/1080;
+    background:#0b1240;
+  }
+  #cover{margin-top:var(--cover-top-gap);}
+  .screen img.bg{
+    display:block;width:100%;height:100%;object-fit:contain;
+    user-select:none;-webkit-user-drag:none;
+  }
+  /* 目录用 object 嵌入 SVG，铺满同屏，内部链接可点击 */
+  .screen object.bg{
+    display:block;width:100%;height:100%;border:0;
+  }
+  /* 作品页体验链接热区：默认隐形，悬停时仅在文字底部显示一条细下划线 */
+  .linkspot{
+    position:absolute;display:block;cursor:pointer;
+    border-bottom:2px solid transparent;transition:border-color .15s;
+  }
+  .linkspot:hover{
+    border-bottom-color:#A2AEFF;
+  }
+  /* 目录页体验链接热区：悬停时淡蓝色块+边框 */
+  .linkspot-box{
+    position:absolute;display:block;cursor:pointer;
+    border-radius:4px;transition:.15s;
+  }
+  .linkspot-box:hover{
+    background:rgba(162,174,255,.18);
+    box-shadow:0 0 0 1px rgba(162,174,255,.5) inset;
+  }
+  /* 叠在作品图上的真链接文字：随图等比缩放(vw)，蓝紫色，悬停下划线 */
+  .imglink{
+    position:absolute;white-space:nowrap;
+    --link-color:#A2AEFF;
+    --link-hover-color:#c2caff;
+    color:var(--link-color);text-decoration:none;
+    font-size:2vw;letter-spacing:.2px;line-height:1;
+    border-bottom:1px solid transparent;transition:.15s;
+  }
+  .imglink:hover{
+    border-bottom-color:var(--link-hover-color);
+    color:var(--link-hover-color);
+  }
+  /* 加载占位 */
+  .screen .loading{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#7e88d6;font-size:14px;letter-spacing:2px;
+  }
+
+  /* 目录屏上的可点击热区（按 1920x1080 百分比定位 2x2 卡片） */
+  .hotspot{
+    position:absolute;cursor:pointer;border-radius:0;
+    border:2px solid transparent;transition:.18s;
+    display:flex;align-items:flex-end;justify-content:center;
+    text-decoration:none;
+  }
+  .hotspot:hover{
+    border-color:var(--yellow);
+    box-shadow:0 0 0 3px rgba(255,212,0,.25),0 10px 30px rgba(0,0,0,.5);
+    transform:translateY(-2px);
+    background:rgba(42,59,212,.08);
+  }
+  .hotspot .tag{
+    margin-bottom:8px;padding:4px 12px;border-radius:20px;
+    background:var(--yellow);color:#111;font-size:12px;font-weight:700;
+    opacity:0;transform:translateY(8px);transition:.18s;white-space:nowrap;
+  }
+  .hotspot:hover .tag{opacity:1;transform:translateY(0);}
+
+  /* 封面进入按钮 */
+  .enter{
+    position:absolute;left:2.6%;bottom:9%;
+    display:inline-flex;align-items:center;gap:10px;
+    padding:12px 26px;border:1.5px solid rgba(255,255,255,.6);
+    border-radius:40px;color:#fff;text-decoration:none;font-size:15px;
+    letter-spacing:2px;transition:.2s;backdrop-filter:blur(2px);
+  }
+  .enter:hover{background:var(--yellow);color:#111;border-color:var(--yellow);}
+  .enter .arrow{font-size:18px;}
+
+  /* 作品长图区：整体缩到视口的 95% 并居中，连续滚动 */
+  .work{
+    width:95%;max-width:1920px;margin:0 auto;
+    background:#0b1240;position:relative;min-height:120px;
+  }
+  .work .worimg{
+    display:block;width:100%;height:auto;
+    user-select:none;-webkit-user-drag:none;
+  }
+  /* 锚点跳转时保留一点呼吸空间 */
+  section[id]{scroll-margin-top:16px;}
+
+  footer{
+    text-align:center;padding:40px 20px;color:#5b63a8;font-size:13px;letter-spacing:1px;
+  }
+  footer a{color:#9aa2e6;}
+  @media(max-width:700px){
+    nav{left:4px;width:34px;}
+    nav .links{gap:10px;}
+    nav a{width:30px;height:30px;}
+    nav svg{width:16px;height:16px;}
+    nav .num{font-size:10px;}
+    nav .divider{height:16px;}
+    .enter{padding:9px 16px;font-size:12px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="links">
+    <a href="#cover" aria-label="首页" title="首页">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 11.5 12 5l8 6.5"></path>
+        <path d="M6.5 10.5V19h11v-8.5"></path>
+        <path d="M10 19v-5h4v5"></path>
+      </svg>
+    </a>
+    <a href="#about" aria-label="个人主页" title="个人主页">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="8" r="3.2"></circle>
+        <path d="M5.5 19c1.2-3.5 3.3-5.2 6.5-5.2s5.3 1.7 6.5 5.2"></path>
+      </svg>
+    </a>
+    <a href="#catalog" aria-label="目录" title="目录">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="5" y="5" width="5.2" height="5.2" rx="1"></rect>
+        <rect x="13.8" y="5" width="5.2" height="5.2" rx="1"></rect>
+        <rect x="5" y="13.8" width="5.2" height="5.2" rx="1"></rect>
+        <rect x="13.8" y="13.8" width="5.2" height="5.2" rx="1"></rect>
+      </svg>
+    </a>
+    <span class="divider" aria-hidden="true"></span>
+    <a href="#work1" aria-label="作品 01" title="作品 01"><span class="num">01</span></a>
+    <a href="#work2" aria-label="作品 02" title="作品 02"><span class="num">02</span></a>
+    <a href="#work3" aria-label="作品 03" title="作品 03"><span class="num">03</span></a>
+    <a href="#work4" aria-label="作品 04" title="作品 04"><span class="num">04</span></a>
+  </div>
+</nav>
+
+<main class="content-shell" id="contentShell">
+<!-- 封面 -->
+<section class="screen" id="cover">
+  <div class="loading">封面加载中…</div>
+  <img class="bg" src="assets/封面.png" alt="个人作品集 封面"
+       onload="this.previousElementSibling.style.display='none'">
+</section>
+
+<!-- 个人介绍 -->
+<section class="screen" id="about">
+  <div class="loading">个人介绍加载中…</div>
+  <img class="bg" src="assets/个人介绍.png" alt="个人介绍"
+       onload="this.previousElementSibling.style.display='none'">
+</section>
+
+<!-- 目录 -->
+<section class="screen" id="catalog">
+  <div class="loading">作品目录加载中…</div>
+  <img class="bg" src="assets/目录.png" alt="作品目录"
+       onload="this.previousElementSibling.style.display='none'">
+
+  <!-- 4 个作品点击热区（取自目录SVG卡片外框 374x211，按1920x1080换算百分比） -->
+  <!-- 01 x888 y201 -->
+  <a class="hotspot" href="#work1"
+     style="left:46.25%;top:18.61%;width:19.48%;height:19.54%;">
+     <span class="tag">查看作品</span>
+  </a>
+  <!-- 02 x1358 y201 -->
+  <a class="hotspot" href="#work2"
+     style="left:70.73%;top:18.61%;width:19.48%;height:19.54%;">
+     <span class="tag">查看作品</span>
+  </a>
+  <!-- 03 x888 y558 -->
+  <a class="hotspot" href="#work3"
+     style="left:46.25%;top:51.67%;width:19.48%;height:19.54%;">
+     <span class="tag">查看作品</span>
+  </a>
+  <!-- 04 x1358 y558 -->
+  <a class="hotspot" href="#work4"
+     style="left:70.73%;top:51.67%;width:19.53%;height:19.54%;">
+     <span class="tag">查看作品</span>
+  </a>
+
+  <!-- 左下角 4 个"省流版体验链接"网址热区（填充色块样式，目录3840x2160） -->
+  <a class="linkspot-box" href="https://tiffanyttzheng-code.github.io/white-horizon-showcase/" target="_blank" rel="noopener"
+     style="left:7.3%;top:73.4%;width:24.5%;height:1.8%;"></a>
+  <a class="linkspot-box" href="https://tiffanyttzheng-code.github.io/Morphbox/" target="_blank" rel="noopener"
+     style="left:7.3%;top:75.5%;width:19.5%;height:1.8%;"></a>
+  <a class="linkspot-box" href="https://tiffanyttzheng-code.github.io/lacquerware-games/" target="_blank" rel="noopener"
+     style="left:7.3%;top:77.6%;width:21.5%;height:1.8%;"></a>
+  <a class="linkspot-box" href="https://tiffanyttzheng-code.github.io/M-bius-Radio/" target="_blank" rel="noopener"
+     style="left:7.3%;top:79.7%;width:20.5%;height:1.8%;"></a>
+</section>
+
+<!-- ===== 4 个作品长图，接在目录之后，连续滚动浏览 ===== -->
+<section class="work" id="work1">
+  <div class="loading">作品 01 · 雪山之路 加载中…</div>
+  <img class="worimg" src="assets/part1.jpg" alt="01 雪山之路 VR游戏"
+       onload="this.previousElementSibling.style.display='none'">
+  <!-- 结尾页"实机演示视频 / 链接"后面的真链接（part1.jpg 1920x19259） -->
+  <a id="link1" class="imglink" href="https://tiffanyttzheng-code.github.io/white-horizon-showcase/" target="_blank" rel="noopener"
+     style="left:9%;top:96.84%;font-size:0.7vw;">https://tiffanyttzheng-code.github.io/white-horizon-showcase/</a>
+</section>
+<section class="work" id="work2">
+  <div class="loading">作品 02 · Morph Box 加载中…</div>
+  <img class="worimg" src="assets/part2.jpg" alt="02 Morph Box 变形盒"
+       onload="this.previousElementSibling.style.display='none'">
+  <!-- 结尾页"体验链接：MorphBox"后面的真链接（part2.jpg 1920x19440） -->
+  <a id="link2" class="imglink" href="https://tiffanyttzheng-code.github.io/Morphbox/" target="_blank" rel="noopener"
+     style="--link-color:#000;--link-hover-color:#000;left:14.4%;top:98.69%;font-size:0.9vw;">https://tiffanyttzheng-code.github.io/Morphbox/</a>
+</section>
+<section class="work" id="work3">
+  <div class="loading">作品 03 · 我在21世纪刷大漆 加载中…</div>
+  <img class="worimg" src="assets/part3.jpg" alt="03 我在21世纪刷大漆"
+       onload="this.previousElementSibling.style.display='none'">
+  <!-- 漆器页右上角"体验链接"后面的真链接（part3.jpg 1920x17624） -->
+  <a id="link3" class="imglink" href="https://tiffanyttzheng-code.github.io/lacquerware-games/" target="_blank" rel="noopener"
+     style="--link-color:#fff;--link-hover-color:#fff;left:69.25%;top:62%;font-size:0.9vw;">https://tiffanyttzheng-code.github.io/lacquerware-games/</a>
+</section>
+<section class="work" id="work4">
+  <div class="loading">作品 04 · 莫比乌斯电台 加载中…</div>
+  <img class="worimg" src="assets/part4.jpg" alt="04 莫比乌斯电台"
+       onload="this.previousElementSibling.style.display='none'">
+  <!-- 结尾页"体验链接：MÖBIUS RADIO"后面的真链接（part4.jpg 1920x10800） -->
+  <a id="link4" class="imglink" href="https://tiffanyttzheng-code.github.io/M-bius-Radio/" target="_blank" rel="noopener"
+     style="left:9.8%;top:97.12%;font-size:0.95vw;">https://tiffanyttzheng-code.github.io/M-bius-Radio/</a>
+</section>
+
+<footer>
+  © 2025–2026 郑婷婷 · UI/UX 设计 · AI 设计 &nbsp;|&nbsp; 个人作品集
+</footer>
+</main>
+
+<script>
+  // 侧边栏/目录卡片热区均为锚点，平滑滚动由 CSS 处理。
+  (function(){
+    var navLinks=[].slice.call(document.querySelectorAll('nav a[href^="#"]'));
+    var sections=navLinks.map(function(link){
+      return document.querySelector(link.getAttribute('href'));
+    }).filter(Boolean);
+    function setActive(){
+      var current=sections[0];
+      var marker=window.scrollY+window.innerHeight*0.38;
+      sections.forEach(function(section){
+        if(section.offsetTop<=marker){ current=section; }
+      });
+      navLinks.forEach(function(link){
+        link.classList.toggle('active', link.getAttribute('href')==='#'+current.id);
+      });
+    }
+    window.addEventListener('scroll', setActive, {passive:true});
+    window.addEventListener('resize', setActive);
+    setActive();
+  })();
+
+</script>
+</body>
+</html>
